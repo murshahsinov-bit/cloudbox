@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1 class="mb-4">Мои файлы и заметки</h1>
+
+<div class="row">
+    <div class="col-md-6">
+        <h2>Мои файлы</h2>
+        {% if my_files %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Размер (КБ)</th>
+                        <th>Публичный</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for file in my_files %}
+                    <tr>
+                        <td>{{ file.original_name }}</td>
+                        <td>{{ (file.size / 1024) | round(1) }}</td>
+                        <td>{{ 'Да' if file.is_public else 'Нет' }}</td>
+                        <td>
+                            <a href="{{ url_for('file_bp.download', file_id=file.id) }}" class="btn btn-sm btn-primary">Скачать</a>
+                            <form action="{{ url_for('file_bp.delete', file_id=file.id) }}" method="POST" style="display:inline;">
+                                <button class="btn btn-sm btn-danger">Удалить</button>
+                            </form>
+                            <form action="{{ url_for('file_bp.toggle_public', file_id=file.id) }}" method="POST" style="display:inline;">
+                                <button class="btn btn-sm btn-secondary">
+                                    {{ 'Скрыть' if file.is_public else 'Публикация' }}
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Файлов пока нет. <a href="{{ url_for('file_bp.upload') }}">Загрузить первый</a>.</p>
+        {% endif %}
+
+        <h2 class="mt-4">Публичные файлы</h2>
+        {% if public_files %}
+            <table class="table table-striped">
+                <thead>
+                    <tr>
+                        <th>Имя</th>
+                        <th>Размер (КБ)</th>
+                        <th>Владелец</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for file in public_files %}
+                    <tr>
+                        <td>{{ file.original_name }}</td>
+                        <td>{{ (file.size / 1024) | round(1) }}</td>
+                        <td>{{ file.owner.username }}</td>
+                        <td>
+                            <a href="{{ url_for('file_bp.download', file_id=file.id) }}" class="btn btn-sm btn-primary">Скачать</a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p>Публичных файлов пока нет.</p>
+        {% endif %}
+    </div>
+
+    <div class="col-md-6">
+        <h2>Заметки</h2>
+        {% if notes %}
+            {% for note in notes %}
+                <div class="card mb-3">
+                    <div class="card-body">
+                        <h5 class="card-title">{{ note.text[:100] }}{% if note.text|length > 100 %}...{% endif %}</h5>
+                        <p class="card-text"><strong>Адрес:</strong> {{ note.address }}</p>
+                        {% if note.map_image_url %}
+                            <img src="{{ note.map_image_url }}" alt="Карта" class="img-fluid rounded mb-2" style="max-height: 200px;">
+                        {% endif %}
+                        <small class="text-muted">{{ note.created_date.strftime('%d.%m.%Y %H:%M') }}</small>
+                        <div class="mt-2">
+                            <a href="{{ url_for('notes_bp.view_note', note_id=note.id) }}" class="btn btn-sm btn-info">Просмотр</a>
+                            <form action="{{ url_for('notes_bp.delete_note', note_id=note.id) }}" method="POST" style="display:inline;">
+                                <button class="btn btn-sm btn-danger">Удалить</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <p>Заметок пока нет. <a href="{{ url_for('notes_bp.create_note') }}">Создать первую</a>.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

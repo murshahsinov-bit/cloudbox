@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h1>Мои заметки</h1>
+{% if notes %}
+    <div class="list-group">
+        {% for note in notes %}
+            <div class="list-group-item">
+                <div class="d-flex w-100 justify-content-between">
+                    <h5 class="mb-1">{{ note.text[:100] }}{% if note.text|length > 100 %}...{% endif %}</h5>
+                    <small>{{ note.created_date.strftime('%d.%m.%Y %H:%M') }}</small>
+                </div>
+                <p class="mb-1"><strong>Адрес:</strong> {{ note.address }}</p>
+                <div class="mt-2">
+                    <a href="{{ url_for('notes_bp.view_note', note_id=note.id) }}" class="btn btn-sm btn-primary">Просмотр</a>
+                    <form action="{{ url_for('notes_bp.delete_note', note_id=note.id) }}" method="POST" style="display:inline;">
+                        <button class="btn btn-sm btn-danger">Удалить</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <p>Заметок ещё нет. <a href="{{ url_for('notes_bp.create_note') }}">Создать первую</a>.</p>
+{% endif %}
+{% endblock %}
